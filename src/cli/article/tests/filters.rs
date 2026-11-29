@@ -646,5 +646,20 @@ fn partial_keyword_warning_obeys_non_trigger_boundaries() {
         ArticleSearchDetail::Compact,
         vec![coverage_row(2, 0)],
     );
-    assert!(citations.get("_meta").is_none());
+    assert_eq!(
+        citations["_meta"]["warnings"][0]["code"],
+        "citation_counts_unavailable"
+    );
+}
+
+#[test]
+fn citation_coverage_reports_partial_counts_without_filling_missing_values() {
+    let mut filters = super::super::super::related_article_filters();
+    filters.sort = crate::entities::article::ArticleSort::Citations;
+    let mut known = coverage_row(1, 1);
+    known.citation_count = Some(10);
+    let missing = coverage_row(1, 1);
+    let warnings = article_search_warnings(&filters, &[known, missing.clone()]);
+    assert_eq!(warnings[0].code, "partial_citation_coverage");
+    assert!(missing.citation_count.is_none());
 }

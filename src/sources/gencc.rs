@@ -1019,3 +1019,7 @@ async fn cancelled_publication_settles_and_the_previous_generation_survives() {
 #[cfg(test)]
 #[rustfmt::skip]
 mod tests;
+
+pub(crate) fn data_root() -> Option<std::path::PathBuf> {
+    store::root_path().ok()
+}

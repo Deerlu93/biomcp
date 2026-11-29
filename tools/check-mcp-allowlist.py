@@ -8,6 +8,8 @@ import sys
 from pathlib import Path
 
 BLOCKED_FAMILIES = {
+    "database",
+    "download",
     "cache",
     "chart",
     "cvx",

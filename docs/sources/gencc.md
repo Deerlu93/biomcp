@@ -34,3 +34,5 @@ The downloadable data are available under
 GenCC and the contributing submitters. The export excludes restricted OMIM
 data. These assertions support research and interpretation; they are not a
 diagnosis or a substitute for clinical judgment.
+
+On Unix, the default store needs a private anchor. When the shared XDG data directory is unsuitable, BioMCP uses `~/.biomcp/gencc` with a private `~/.biomcp` anchor. Platform home aliases are resolved and the real ancestor chain is validated. Explicit `BIOMCP_GENCC_DIR` overrides retain their strict ownership, mode and no-symlink checks. BioMCP does not change the permissions of shared user directories.

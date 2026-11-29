@@ -27,46 +27,21 @@ fn embedded_skill_overview_is_routing_first_and_points_to_worked_examples()
 
     assert!(overview.contains("biomcp skill list"));
     assert!(!overview.contains("biomcp suggest"));
-    assert!(overview.contains("## Routing rules"));
-    assert!(overview.contains("## Section reference"));
-    assert!(overview.contains("## Cross-entity pivot rules"));
-    assert!(overview.contains("## How-to reference"));
-    assert!(overview.contains("## Anti-patterns"));
-    assert!(overview.contains("## Output and evidence rules"));
-    assert!(overview.contains("## Answer commitment"));
-    assert!(overview.contains("biomcp search drug --indication \"<disease>\""));
-    assert!(overview.contains("biomcp ema sync"));
-    assert!(overview.contains("biomcp who sync"));
-    assert!(overview.contains("biomcp cvx sync"));
-    assert!(overview.contains("biomcp discover \"<free text>\""));
-    assert!(overview.contains("biomcp search article -k \"<query>\" --type review --limit 5"));
+    assert!(overview.lines().count() <= 100);
+    for heading in [
+        "## When to use",
+        "## Choose the interface",
+        "## Basic workflow",
+        "## Structures, expression, and freshness",
+        "## Discovery and recovery",
+    ] {
+        assert!(overview.contains(heading));
+    }
+    assert!(overview.contains("Local CLI only"));
+    assert!(overview.contains("Never send `--help` through raw MCP"));
+    assert!(overview.contains("biomcp database update --all"));
+    assert!(!overview.contains("Never do more than 3 article searches"));
     assert!(!overview.contains("../docs/"));
-    assert!(!overview.contains(".md)"));
-    assert!(overview.contains("Never do more than 3 article searches for one question."));
-    assert!(overview.contains("pass `--json --session <token>`"));
-    assert!(overview.contains("session loop-breaker suggestions with `command` and `reason` only"));
-    assert!(overview.contains("ClinicalTrials.gov usually does not index nicknames"));
-    assert!(overview.contains("add `--drug <name>` to `search article`"));
-    assert!(overview.contains(
-        "`biomcp batch article <pmid1,pmid2,...> --mode compact` uses commas between PMIDs."
-    ));
-    assert!(
-        overview
-            .contains("If one command already answers the question, stop searching and answer.")
-    );
-    assert!(overview.find("## Cross-entity pivot rules") < overview.find("## How-to reference"));
-    assert!(overview.find("biomcp skill list") < overview.find("## Routing rules"));
-    assert!(overview.find("biomcp ema sync") < overview.find("## Section reference"));
-    assert!(overview.find("biomcp who sync") < overview.find("## Section reference"));
-    assert!(overview.find("biomcp cvx sync") < overview.find("## Section reference"));
-    assert!(overview.find("## How-to reference") < overview.find("## Anti-patterns"));
-    assert!(overview.find("## Anti-patterns") < overview.find("## Output and evidence rules"));
-    assert!(overview.find("## Output and evidence rules") < overview.find("## Answer commitment"));
-    assert!(
-        overview.find("## Answer commitment")
-            < overview.find("Run `biomcp skill list` for worked examples")
-    );
-    assert!(overview.contains("Run `biomcp skill list` for worked examples"));
 
     Ok(())
 }

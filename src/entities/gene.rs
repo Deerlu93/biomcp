@@ -1491,7 +1491,8 @@ async fn fetch_pathways_section(symbol: &str) -> Result<Option<Vec<GenePathway>>
         return Ok(None);
     }
 
-    let (rows, _) = ReactomeClient::new()?.search_pathways(symbol, 12).await?;
+    let accession = crate::entities::protein::resolve_accession(symbol).await?;
+    let rows = ReactomeClient::new()?.gene_pathways(&accession).await?;
     let mut out: Vec<GenePathway> = Vec::new();
     for row in rows {
         let id = row.id.trim().to_string();
@@ -1668,8 +1669,7 @@ async fn fetch_expression_section(
 
     let expression_fut = async {
         let client = GtexClient::new()?;
-        let tissues = client.median_gene_expression(ensembl_id).await?;
-        Ok::<_, BioMcpError>(GeneExpression { tissues })
+        client.gene_expression(ensembl_id).await
     };
 
     match tokio::time::timeout(timeout, expression_fut).await {

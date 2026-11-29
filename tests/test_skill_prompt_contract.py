@@ -208,17 +208,18 @@ def test_skill_prompt_render_install_and_slug_surfaces_match(tmp_path: Path) -> 
     prompt = render_stdout.decode("utf-8")
     assert "biomcp skill list" in prompt
     assert "biomcp suggest" not in prompt
-    assert prompt.index("biomcp skill list") < prompt.index("## Routing rules")
+    assert len(prompt.splitlines()) <= 100
     for marker in (
-        "## Routing rules",
-        "## Section reference",
-        "## Cross-entity pivot rules",
-        "## How-to reference",
-        "## Anti-patterns",
-        "## Output and evidence rules",
-        "## Answer commitment",
+        "## When to use",
+        "## Choose the interface",
+        "## Basic workflow",
+        "## Structures, expression, and freshness",
+        "## Discovery and recovery",
     ):
         assert marker in prompt
+    assert "Local CLI only" in prompt
+    assert "Never send `--help` through raw MCP" in prompt
+    assert "Never do more than 3 article searches" not in prompt
     assert "../docs/" not in prompt
     assert ".md)" not in prompt
 

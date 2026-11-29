@@ -40,9 +40,14 @@ pub struct ProteinSearchArgs {
 pub struct ProteinGetArgs {
     /// UniProt accession or HGNC symbol (e.g., P15056 or BRAF)
     pub accession: String,
-    /// Sections to include (domains, interactions, complexes, structures, all)
-    #[arg(trailing_var_arg = true)]
+    /// Sections to include (domains, interactions, complexes, structures, alphafold, pdb, all)
     pub sections: Vec<String>,
+    /// Structure rows to return, 1-100 (default: 10)
+    #[arg(long,value_parser=clap::value_parser!(u16).range(1..=100))]
+    pub limit: Option<u16>,
+    /// Skip structure rows after selecting PDB or exact AlphaFold accession
+    #[arg(long)]
+    pub offset: Option<usize>,
 }
 
 #[derive(Subcommand, Debug)]

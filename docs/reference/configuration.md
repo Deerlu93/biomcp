@@ -33,7 +33,10 @@ internal fixture overrides and release/install variables.
 | `BIOMCP_WHO_DIR` | Local WHO Prequalification download root |
 | `BIOMCP_CVX_DIR` | Local CDC CVX/MVX download root |
 | `BIOMCP_GTR_DIR` | Local GTR download root |
-| `BIOMCP_GENCC_DIR` | Private durable GenCC normalized-dataset root; defaults to the platform data directory under `biomcp/gencc` |
+| `BIOMCP_GENCC_DIR` | Private GenCC root; defaults to the platform data directory under `biomcp/gencc`, or private `~/.biomcp/gencc` when the shared platform anchor is unsuitable |
+| `BIOMCP_DATABASE_STATE_DIR` | Per-source refresh records for `database status/update`; defaults to the platform data directory under `biomcp/database-status` |
+| `BIOMCP_PANGLAODB_DATA_DIR` | Validated PanglaoDB marker snapshots and manifest |
+| `BIOMCP_GTEX_DATASET` | Optional published GTEx dataset ID; explicit `--dataset` takes priority, otherwise defaults to the latest adult release |
 | `BIOMCP_WHO_IVD_DIR` | Local WHO IVD download root |
 | `BIOMCP_CA_BUNDLE` | PEM bundle of extra trusted TLS roots for ordinary provider HTTPS; `SSL_CERT_FILE` is the fallback |
 | `BIOMCP_VARIANT_QUERY_GENE_ROUTING` | Source that recognizes a gene-symbol first token in a free-text `search variant` phrase; `mygene` (default) or `off` |

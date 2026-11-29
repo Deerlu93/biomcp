@@ -147,6 +147,11 @@
       "status": 500,
       "upstream": "https://reactome.org/ContentService/search/query?query=BRAF&species=Homo+sapiens&pageSize=3"
     },
+    "GET /reactome/search/query?pageSize=3&query=BRAF&species=Homo+sapiens&types=Pathway": {
+      "file": "responses/reactome/reactome-search-query-242b0f31b807.bin",
+      "status": 200,
+      "upstream": "https://reactome.org/ContentService/search/query?query=BRAF&species=Homo+sapiens&types=Pathway&pageSize=3"
+    },
     "GET /s2/graph/v1/paper/search?fields=paperId%2CexternalIds%2Ctitle%2Cvenue%2Cyear%2CcitationCount%2CinfluentialCitationCount%2Cabstract&limit=1&query=BRAF+melanoma": {
       "file": "responses/s2/s2-graph-v1-paper-search-12fb30916c77.bin",
       "status": 429,

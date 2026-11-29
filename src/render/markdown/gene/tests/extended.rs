@@ -390,7 +390,7 @@ fn gene_cell_lines_markdown_prints_the_rows_and_the_attribution_line() {
     assert!(
         markdown
             .trim_end()
-            .ends_with("Human Protein Atlas, files dated 2025-11-05, CC BY 4.0. proteinatlas.org"),
+            .ends_with("Human Protein Atlas, checked at 2025-11-05, CC BY 4.0. proteinatlas.org"),
         "markdown: {markdown:?}"
     );
     assert!(!markdown.contains("\n\n\n"), "markdown: {markdown:?}");

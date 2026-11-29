@@ -269,3 +269,7 @@ partial sections.
 - [Trial](trial.md)
 - [Protein](protein.md)
 - [Progressive disclosure](../concepts/progressive-disclosure.md)
+
+## GTEx dataset selection
+
+The expression section resolves the latest published adult GTEx dataset and its corresponding GENCODE annotation from the official metadata endpoint. Its JSON records the actual dataset and versioned gene ID. The compact gene card keeps the top/low tissue view; use `biomcp get gtex TP53 --limit 100 --json` for all tissues, or add `--dataset gtex_v8` to reproduce a historical release.

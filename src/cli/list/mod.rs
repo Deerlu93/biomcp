@@ -11,6 +11,9 @@ mod molecular;
 pub fn render(entity: Option<&str>) -> Result<String, BioMcpError> {
     match normalize_entity(entity)? {
         None => Ok(helpers::list_all()),
+        Some(name @ ("hpa" | "pride" | "marker" | "cell-type" | "gtex")) => {
+            Ok(crate::cli::data::reference(name))
+        }
         Some("gene") => Ok(molecular::list_gene()),
         Some("variant") => Ok(molecular::list_variant()),
         Some("article") => Ok(literature::list_article()),
@@ -68,6 +71,11 @@ fn normalize_entity(entity: Option<&str>) -> Result<Option<&'static str>, BioMcp
     };
 
     match raw.to_ascii_lowercase().as_str() {
+        "hpa" => Ok(Some("hpa")),
+        "pride" => Ok(Some("pride")),
+        "marker" => Ok(Some("marker")),
+        "cell-type" => Ok(Some("cell-type")),
+        "gtex" => Ok(Some("gtex")),
         "gene" => Ok(Some("gene")),
         "variant" => Ok(Some("variant")),
         "article" => Ok(Some("article")),
@@ -90,7 +98,7 @@ fn normalize_entity(entity: Option<&str>) -> Result<Option<&'static str>, BioMcp
         "enrich" => Ok(Some("enrich")),
         "skill" | "skills" => Ok(Some("skill")),
         other => Err(BioMcpError::InvalidArgument(format!(
-            "Unknown entity: {other}\n\nValid entities:\n- gene\n- variant\n- article\n- author\n- trial\n- diagnostic\n- drug\n- disease\n- phenotype\n- pgx\n- gwas\n- pathway\n- cell-line\n- protein\n- study\n- adverse-event\n- search-all\n- discover\n- batch\n- enrich\n- skill"
+            "Unknown entity: {other}\n\nValid entities:\n- hpa\n- pride\n- marker\n- cell-type\n- gtex\n- gene\n- variant\n- article\n- author\n- trial\n- diagnostic\n- drug\n- disease\n- phenotype\n- pgx\n- gwas\n- pathway\n- cell-line\n- protein\n- study\n- adverse-event\n- search-all\n- discover\n- batch\n- enrich\n- skill"
         ))),
     }
 }

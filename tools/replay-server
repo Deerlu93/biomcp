@@ -97,7 +97,11 @@ def provider_routes(sources_dir: Path) -> dict[str, str]:
     routes: dict[str, str] = {}
     for path in sorted(sources_dir.rglob("*.rs")):
         consts: dict[str, str] = {}
-        for name, value in CONST_STRING_RE.findall(path.read_text(encoding="utf-8")):
+        source = path.read_text(encoding="utf-8")
+        # New source adapters pair their default URL and override directly.
+        for default, variable in re.findall(r'base\(\s*"(https?://[^"\n]+)"\s*,\s*"(BIOMCP_[A-Z0-9_]+)"', source):
+            routes[variable] = default
+        for name, value in CONST_STRING_RE.findall(source):
             consts[name] = value
         for name, value in consts.items():
             if not name.endswith("_ENV"):

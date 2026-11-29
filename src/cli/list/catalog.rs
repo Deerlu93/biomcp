@@ -36,6 +36,11 @@ pub(super) enum CatalogEntry {
 }
 
 const ENTITY_FLAGS: &[(&str, bool, bool)] = &[
+    ("hpa", true, true),
+    ("pride", true, true),
+    ("marker", true, false),
+    ("cell-type", true, true),
+    ("gtex", false, true),
     ("gene", true, true),
     ("variant", true, true),
     ("article", true, true),
@@ -68,6 +73,7 @@ pub(crate) fn entities() -> Vec<EntityCapability> {
 
 pub(crate) fn sections(name: &str) -> &'static [&'static str] {
     match name {
+        "hpa" | "pride" | "marker" | "cell-type" | "gtex" => crate::cli::data::sections(name),
         "gene" => crate::entities::gene::GENE_SECTION_NAMES,
         "variant" => crate::entities::variant::VARIANT_SECTION_NAMES,
         "article" => crate::entities::article::ARTICLE_SECTION_NAMES,

@@ -128,6 +128,18 @@ pub fn protein_markdown(
         related_block => format_related_block(related_protein(protein, requested_sections)),
         source_states => section_render_contexts("protein", &protein.accession, &protein.section_outcomes),
     })?;
+    let mut body = body;
+    for (name, data) in [
+        ("AlphaFold predicted models", &protein.alphafold),
+        ("Experimental PDB structures", &protein.pdb),
+    ] {
+        if let Some(data) = data {
+            body.push_str(&format!(
+                "\n## {name}\n\n```json\n{}\n```\n",
+                crate::render::json::to_pretty(data)?
+            ));
+        }
+    }
     Ok(append_evidence_urls(body, protein_evidence_urls(protein)))
 }
 

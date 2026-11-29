@@ -60,6 +60,7 @@ pub(crate) const HPA_CELL_LINE_GROUPS: &[&str] = &[
 /// 2026-09-18, the file the data access page links. The search download
 /// response carries no date, so the value is a recorded file date. It is
 /// refreshed the same way the group list is.
+#[cfg(test)]
 pub(crate) const HPA_CELL_LINE_FILE_DATE: &str = "2025-11-05";
 
 pub struct HpaClient {

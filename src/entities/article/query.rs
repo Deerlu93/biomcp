@@ -191,6 +191,14 @@ fn strip_pubmed_stopwords(value: &str) -> String {
         return String::new();
     }
 
+    // Explicit PubMed syntax is already a query, not a prose question.
+    if trimmed.contains(['"', '[', ']', '(', ')', ':'])
+        || trimmed
+            .split_whitespace()
+            .any(|token| matches!(token, "AND" | "OR" | "NOT"))
+    {
+        return trimmed.to_string();
+    }
     let mut retained = Vec::new();
     for token in trimmed.split(|ch: char| ch.is_ascii_whitespace() || ch == '/') {
         let token = token.trim().trim_end_matches(['?', '.']);
@@ -283,7 +291,27 @@ pub(super) fn build_pubmed_search_term(
         clauses.push(clause.to_string());
     }
 
-    let base = clauses.join(" AND ");
+    let combining_clauses = clauses.len() > 1 || filters.exclude_retracted;
+    let base = clauses
+        .into_iter()
+        .map(|clause| {
+            if combining_clauses
+                && clause
+                    .split('"')
+                    .enumerate()
+                    .filter(|(index, _)| index.is_multiple_of(2))
+                    .any(|(_, part)| {
+                        part.split_whitespace()
+                            .any(|token| matches!(token, "AND" | "OR" | "NOT"))
+                    })
+            {
+                format!("({clause})")
+            } else {
+                clause
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(" AND ");
     if filters.exclude_retracted {
         if base.is_empty() {
             return Ok("NOT retracted publication[pt]".to_string());
@@ -684,3 +712,31 @@ pub(super) fn build_free_text_article_query(filters: &ArticleSearchFilters) -> S
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod patched_query_tests {
+    use super::*;
+    #[test]
+    fn explicit_pubmed_syntax_is_preserved() {
+        for query in [
+            "TP53 OR MDM2",
+            "\"loss of function\"",
+            "(TP53 OR MDM2) AND human[MeSH Terms]",
+            "BRCA1[Title/Abstract]",
+        ] {
+            assert_eq!(strip_pubmed_stopwords(query), query);
+        }
+        assert_eq!(
+            strip_pubmed_stopwords("How does BRAF regulate melanoma."),
+            "BRAF regulate melanoma"
+        );
+    }
+    #[test]
+    fn boolean_keyword_is_grouped_before_adding_gene_filter() {
+        let mut filters = crate::entities::article::test_support::empty_filters();
+        filters.gene = Some("TP53".into());
+        filters.keyword = Some("MDM2 OR CDKN1A".into());
+        let term = build_pubmed_search_term(&filters).unwrap();
+        assert!(term.contains("TP53 AND (MDM2 OR CDKN1A)"), "{term}");
+    }
+}

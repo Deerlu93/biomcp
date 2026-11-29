@@ -482,6 +482,7 @@ pub(crate) mod clinicaltrials;
 pub(crate) mod complexportal;
 pub(crate) mod cpic;
 pub(crate) mod cvx;
+pub(crate) mod data_access;
 pub(crate) mod dbsnp;
 pub(crate) mod ddinter;
 pub(crate) mod dgidb;

@@ -10,6 +10,13 @@ use super::{
 #[derive(Subcommand, Debug)]
 #[allow(clippy::large_enum_variant)]
 pub enum Commands {
+    /// Download a structure, HPA image or PRIDE file (CLI-only)
+    Download(crate::cli::data::download::DownloadArgs),
+    /// Inspect and refresh biomedical datasets (CLI-only)
+    Database {
+        #[command(subcommand)]
+        cmd: crate::cli::data::database::DatabaseCommand,
+    },
     /// Search for entities
     #[command(after_help = "\
 EXAMPLES:

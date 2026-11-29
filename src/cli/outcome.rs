@@ -51,6 +51,13 @@ pub async fn run(cli: Cli) -> anyhow::Result<String> {
 
     crate::sources::with_no_cache(no_cache, async move {
         match command {
+            Commands::Download(args)=>Box::pin(super::data::download::handle(args,json)).await,
+            Commands::Database{cmd}=>outcome_to_string(Box::pin(super::data::database::handle(cmd,json)).await?),
+            Commands::Get { entity: GetEntity::Hpa(args) } => Box::pin(super::data::get("hpa",args,json)).await,
+            Commands::Get { entity: GetEntity::Pride(args) } => Box::pin(super::data::get("pride",args,json)).await,
+            Commands::Get { entity: GetEntity::CellType(args) } => Box::pin(super::data::get("cell-type",args,json)).await,
+            Commands::Get { entity: GetEntity::Gtex(args) } => Box::pin(super::data::get("gtex",args,json)).await,
+
             Commands::Get {
                 entity: GetEntity::Author(args),
             } => outcome_to_string(Box::pin(super::author::handle_get(args, json)).await?),
@@ -122,6 +129,11 @@ pub async fn run(cli: Cli) -> anyhow::Result<String> {
                 outcome_to_string(Box::pin(super::system::handle_batch(args, json)).await?)
             }
             Commands::Search { entity } => match entity {
+                SearchEntity::Hpa(args) => Box::pin(super::data::search("hpa",args,json)).await,
+                SearchEntity::Pride(args) => Box::pin(super::data::search("pride",args,json)).await,
+                SearchEntity::CellType(args) => Box::pin(super::data::search("cell-type",args,json)).await,
+                SearchEntity::Marker(args) => Box::pin(super::data::search("marker",args,json)).await,
+
                 SearchEntity::Author(args) => {
                     outcome_to_string(Box::pin(super::author::handle_search(args, json)).await?)
                 }
@@ -354,6 +366,7 @@ async fn run_outcome_inner(cli: Cli, mcp: bool) -> anyhow::Result<CommandOutcome
     } = cli;
 
     match command {
+        Commands::Database { cmd } => Box::pin(super::data::database::handle(cmd, json)).await,
         Commands::Health(args) => crate::cli::health::command(args, json, mcp)
             .await
             .map_err(Into::into),

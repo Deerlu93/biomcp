@@ -81,10 +81,10 @@ DIRECT_SOURCE_MODULES = {
     "wikipathways": "WikiPathways",
 }
 
-NESTED_DIRECT_SOURCES = {"ClinVar"}
+NESTED_DIRECT_SOURCES = {"ClinVar", "AlphaFold DB", "PDB", "PanglaoDB", "PRIDE Archive"}
 
 INDIRECT_ONLY_ROWS = {
-    "AlphaFold DB": "UniProt",
+    "Cell Ontology": "OLS4",
     "Cell Model Passports": "cellosaurus",
     "DepMap": "cellosaurus",
     "Cancer Genome Interpreter": "MyVariant.info",
@@ -93,7 +93,6 @@ INDIRECT_ONLY_ROWS = {
     "DrugBank": "MyChem.info",
     "Drugs@FDA": "OpenFDA",
     "MONDO": "MyDisease.info",
-    "PDB": "UniProt",
 }
 
 EXPECTED_NAMES = sorted(
@@ -140,6 +139,7 @@ def test_sources_inventory_is_complete_and_schema_conformant() -> None:
         for module in discovered_modules
         if module
         not in {
+            "data_access",
             "rate_limit",
             "cbioportal_download",
             "cbioportal_study",

@@ -113,7 +113,10 @@ WALK: tuple[WalkEntry, ...] = (
     # PDB and AlphaFold identifiers ride the UniProt record; the
     # structures section that names them stops on the recorded reply.
     WalkEntry("pdb", ("--json", "get", "protein", "P15056", "domains"), kind="carried"),
-    WalkEntry("alphafold-db", ("--json", "get", "protein", "P15056", "domains"), kind="carried"),
+    WalkEntry("alphafold-db", ("--json", "get", "protein", "P04637", "alphafold"), ("alphafold",)),
+    WalkEntry("panglaodb", ("--json", "search", "marker", "--gene", "CD14"), ("panglaodb",)),
+    WalkEntry("pride", ("--json", "search", "pride", "--protein", "P04637"), ("pride",)),
+    WalkEntry("cell-ontology", ("--json", "get", "cell-type", "CL:0001054"), ("ols4",)),
     # Gene card and enrichment.
     WalkEntry("mygene-info", ("--json", "get", "gene", "BRAF"), ("mygene",)),
     WalkEntry("string", ("--json", "get", "gene", "BRAF", "interactions"), ("string",)),

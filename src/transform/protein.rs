@@ -57,6 +57,8 @@ pub fn from_uniprot_record_base(record: UniProtRecord) -> Protein {
         length,
         function,
         structures: Vec::new(),
+        alphafold: None,
+        pdb: None,
         structure_count: None,
         domains: Vec::new(),
         interactions: Vec::new(),

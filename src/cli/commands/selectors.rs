@@ -13,6 +13,14 @@ use crate::cli::{
 #[allow(clippy::large_enum_variant)]
 #[derive(Subcommand, Debug)]
 pub enum SearchEntity {
+    /// Query Human Protein Atlas public fields
+    Hpa(crate::cli::data::DataSearchArgs),
+    /// Search PRIDE projects or protein evidence
+    Pride(crate::cli::data::DataSearchArgs),
+    /// Query PanglaoDB cell type markers
+    Marker(crate::cli::data::DataSearchArgs),
+    /// Search Cell Ontology (CL)
+    CellType(crate::cli::data::DataSearchArgs),
     /// Cross-entity counts-first search card
     #[command(after_help = "\
 EXAMPLES:
@@ -269,6 +277,14 @@ See also: biomcp list adverse-event")]
 
 #[derive(Subcommand, Debug)]
 pub enum GetEntity {
+    /// Get Human Protein Atlas expression, images, MS or catalog
+    Hpa(crate::cli::data::DataGetArgs),
+    /// Get PRIDE project and file index
+    Pride(crate::cli::data::DataGetArgs),
+    /// Get Cell Ontology term and hierarchy
+    CellType(crate::cli::data::DataGetArgs),
+    /// Get GTEx expression with an explicit or latest dataset
+    Gtex(crate::cli::data::DataGetArgs),
     /// Get one exact author record (Semantic Scholar or public ORCID)
     #[command(
         after_help = "EXAMPLES:\n  biomcp get author semanticscholar:1716151\n  biomcp get author orcid:0000-0002-1825-0097\n\nSee also: biomcp list author"

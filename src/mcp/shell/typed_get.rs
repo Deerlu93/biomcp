@@ -29,6 +29,17 @@ pub(super) fn typed_get_capabilities() -> Vec<TypedGetCapability> {
 }
 
 pub(super) fn typed_get_allowed_keys(entity: &str, has_sections: bool) -> &'static [&'static str] {
+    if matches!(entity, "hpa" | "pride" | "cell-type" | "gtex" | "protein") {
+        return match entity {
+            "hpa" => &[
+                "entity", "id", "sections", "limit", "offset", "group", "columns", "json",
+            ],
+            "gtex" => &[
+                "entity", "id", "sections", "limit", "offset", "dataset", "json",
+            ],
+            _ => &["entity", "id", "sections", "limit", "offset", "json"],
+        };
+    }
     if !has_sections {
         &["entity", "id", "json"]
     } else if entity == "variant" {
@@ -81,6 +92,15 @@ pub(super) fn typed_get_schema(schema: &mut rmcp::schemars::Schema) {
                     json!({"type":"array","maxItems":16,"items":{"enum":section_names}});
                 properties.insert("sections".into(), sections);
             }
+            if matches!(entity,"hpa"|"pride"|"cell-type"|"gtex"|"protein") {
+                properties.insert("limit".into(),json!({"type":"integer","minimum":1,"maximum":100}));
+                properties.insert("offset".into(),json!({"type":"integer","minimum":0,"default":0}));
+            }
+            if entity=="hpa" {
+                properties.insert("group".into(),json!({"type":"string","maxLength":256}));
+                properties.insert("columns".into(),json!({"type":"string","maxLength":4096}));
+            }
+            if entity=="gtex" {properties.insert("dataset".into(),json!({"type":"string","maxLength":256}));}
             if entity == "variant" {
                 properties.insert("assembly".into(), json!({"enum":["grch37","hg19","grch38","hg38"]}));
             }

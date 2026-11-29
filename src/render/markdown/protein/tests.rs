@@ -12,6 +12,8 @@ fn protein_markdown_renders_complexes_summary_and_detail_bullets() {
             length: Some(766),
             function: None,
             structures: Vec::new(),
+            alphafold: None,
+            pdb: None,
             structure_count: None,
             domains: Vec::new(),
             interactions: Vec::new(),
