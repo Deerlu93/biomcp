@@ -59,3 +59,18 @@ No BioMCP API key required.
 - [Gene](../user-guide/gene.md)
 - [Data Sources](../reference/data-sources.md)
 - [Source Licensing and Terms](../reference/source-licensing.md)
+
+## Extended HPA access in the patched build
+
+`get gene <symbol> hpa` remains a compact summary. `get hpa <gene>` retrieves the official single-gene JSON; `get hpa <gene> raw` preserves those original fields. `get hpa catalog` discovers every supported query column from the official data-access documentation. Use `search hpa --query <gene> --columns <codes>` for arbitrary published fields.
+
+`get hpa <gene> cell_lines` queries all documented cell-line groups; `--group` selects one. `images` returns paginated image URLs with antibody, tissue, cell-line and assay context. `ms` retrieves the official tissue-MS, DVP and blood-MS query fields together with the gene XML MS modules. `all` includes the raw summary and available XML modules. RNA nTPM, protein intensity and blood concentration remain separate source units. Missing values remain missing.
+
+```bash
+biomcp get hpa TP53 cell_lines --limit 100
+biomcp get hpa TP53 images --limit 5
+biomcp get hpa TP53 ms --limit 100
+biomcp get hpa catalog
+```
+
+Full-size pictures and data files are fetched only through the CLI `download` command. The official download directory remains <https://www.proteinatlas.org/about/download>.

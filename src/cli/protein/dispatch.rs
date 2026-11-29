@@ -29,7 +29,31 @@ pub(in crate::cli) async fn handle_get(
 ) -> anyhow::Result<CommandOutcome> {
     let (sections, json_override) = super::super::extract_json_from_sections(&args.sections);
     let json_output = json || json_override;
-    let protein = crate::entities::protein::get(&args.accession, &sections).await?;
+    // A direct AlphaFold query must also work when UniProt is unavailable,
+    // and must retain an explicitly supplied isoform accession.
+    if sections == ["alphafold"] {
+        let mut data = crate::sources::data_access::structures::alphafold(&args.accession).await?;
+        let rows = data["models"].as_array().unwrap().clone();
+        let page = crate::sources::data_access::page(
+            rows,
+            args.limit.unwrap_or(10) as usize,
+            args.offset.unwrap_or(0),
+        );
+        data["models"] = page["results"].clone();
+        data["pagination"] = page["pagination"].clone();
+        let value = serde_json::json!({"accession":data["accession"],"alphafold":data,"_meta":data["_meta"]});
+        return Ok(CommandOutcome::stdout(crate::cli::data::render(
+            &value,
+            json_output,
+        )?));
+    }
+    let protein = crate::entities::protein::get_with_structure_limit(
+        &args.accession,
+        &sections,
+        args.limit.map(usize::from),
+        args.offset,
+    )
+    .await?;
     let text = render_loaded_card(&protein, &sections, json_output)?;
     Ok(CommandOutcome::stdout(text))
 }

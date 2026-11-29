@@ -153,6 +153,11 @@ impl Store {
     #[cfg(unix)]
     #[rustfmt::skip]
     fn open_until_unix(root: PathBuf, anchor_path: PathBuf, deadline: std::time::Instant) -> Result<Self, StoreError> {
+        if !anchor_path.exists() && anchor_path.file_name()==Some(std::ffi::OsStr::new(".biomcp")) {
+            let parent=open_secure_directory_chain(anchor_path.parent().ok_or(StoreError::Unavailable)?,false)?;
+            open_or_create_private_directory_at(&parent,std::ffi::OsStr::new(".biomcp"))?;
+            parent.sync_all().map_err(|_|StoreError::Unavailable)?;
+        }
         let anchor_dir = open_secure_directory_chain(&anchor_path, true)?;
         let anchor_name = format!(".biomcp-gencc-root-{}.lock", hex_sha256(root.as_os_str().as_encoded_bytes()));
         let anchor = open_private_at(&anchor_dir, &anchor_name)?;
@@ -659,8 +664,28 @@ fn selected_root() -> Result<(PathBuf, PathBuf), StoreError> {
         return Ok((root, parent));
     }
     let anchor = dirs::data_dir().ok_or(StoreError::Unavailable)?;
+    #[cfg(unix)]
+    return select_default_root(&anchor, &dirs::home_dir().ok_or(StoreError::Unavailable)?);
+    #[cfg(not(unix))]
     Ok((anchor.join("biomcp").join("gencc"), anchor))
 }
+/// Keep shared XDG directories untouched; only the GenCC anchor must be private.
+#[cfg(unix)]
+fn select_default_root(anchor: &Path, home: &Path) -> Result<(PathBuf,PathBuf),StoreError> {
+    // Platform home aliases (for example /home -> /mnt/.../home) are
+    // resolved before validating every real ancestor. Explicit overrides
+    // keep their existing no-symlink rules.
+    let resolved_anchor=fs::canonicalize(anchor).unwrap_or_else(|_|anchor.to_path_buf());
+    if open_secure_directory_chain(&resolved_anchor,true).is_ok() {
+        return Ok((resolved_anchor.join("biomcp/gencc"),resolved_anchor));
+    }
+    let home=fs::canonicalize(home).map_err(|_|StoreError::Unavailable)?;
+    open_secure_directory_chain(&home,false)?;
+    let private=home.join(".biomcp");
+    Ok((private.join("gencc"),private))
+}
+pub(crate) fn root_path()->Result<PathBuf,StoreError> {selected_root().map(|(root,_)|root)}
+
 #[cfg(not(unix))]
 fn validate_existing_directory(path: &Path) -> Result<(), StoreError> {
     let metadata = fs::symlink_metadata(path).map_err(|_| StoreError::Unavailable)?;
@@ -1207,5 +1232,25 @@ mod errno_tests {
         ));
         assert!(remove_generation_if_unleased(&parent, &generations, name).expect("prune"));
         assert!(!generation.exists());
+    }
+}
+
+#[cfg(all(test,unix))]
+mod patched_default_anchor_tests {
+    use super::*;
+    use std::os::unix::fs::PermissionsExt;
+    #[test]
+    fn public_xdg_anchor_uses_a_private_store_without_chmodding_it() {
+        let temp=tempfile::Builder::new().prefix("gencc-anchor-").permissions(fs::Permissions::from_mode(0o700)).tempdir_in(fs::canonicalize("/tmp").unwrap()).unwrap();
+        let home=temp.path().join("home");let xdg=temp.path().join("data");
+        fs::create_dir(&home).unwrap();fs::create_dir(&xdg).unwrap();
+        for path in [&home,&xdg] {fs::set_permissions(path,fs::Permissions::from_mode(0o755)).unwrap();}
+        let alias=temp.path().join("home-alias");std::os::unix::fs::symlink(&home,&alias).unwrap();
+        let (root,anchor)=select_default_root(&xdg,&alias).unwrap();
+        assert_eq!(root,home.join(".biomcp/gencc"));assert!(!anchor.exists());
+        let _store=Store::open_until_unix(root.clone(),anchor.clone(),std::time::Instant::now()+std::time::Duration::from_secs(2)).unwrap();
+        assert_eq!(fs::metadata(&xdg).unwrap().permissions().mode()&0o777,0o755);
+        assert_eq!(fs::metadata(anchor).unwrap().permissions().mode()&0o777,0o700);
+        assert_eq!(fs::metadata(root).unwrap().permissions().mode()&0o777,0o700);
     }
 }

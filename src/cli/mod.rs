@@ -7,6 +7,7 @@ pub mod cache;
 pub(crate) mod cell_line;
 pub mod chart;
 mod commands;
+pub(crate) mod data;
 pub mod debug_plan;
 mod diagnostic;
 pub mod discover;

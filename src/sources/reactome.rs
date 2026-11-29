@@ -80,6 +80,7 @@ impl ReactomeClient {
         Ok(RequestPlan::get("search/query")
             .query("query", query)
             .query("species", "Homo sapiens")
+            .query("types", "Pathway")
             .query("pageSize", page_size))
     }
 
@@ -87,10 +88,21 @@ impl ReactomeClient {
         resp: ReactomeSearchResponse,
         limit: usize,
     ) -> (Vec<ReactomePathwayHit>, Option<usize>) {
-        let total_results = resp.total_results;
+        let total_results = if resp
+            .results
+            .iter()
+            .all(|row| row.type_name.as_deref() == Some("Pathway"))
+        {
+            resp.total_results
+        } else {
+            None
+        };
 
         let mut out = Vec::new();
         for row in resp.results {
+            if row.type_name.as_deref() != Some("Pathway") {
+                continue;
+            }
             for entry in row.entries {
                 let id = entry
                     .st_id
@@ -185,6 +197,34 @@ impl ReactomeClient {
         Ok(st_id.to_string())
     }
 
+    pub(crate) async fn gene_pathways(
+        &self,
+        accession: &str,
+    ) -> Result<Vec<ReactomePathwayHit>, BioMcpError> {
+        if !crate::entities::protein::is_uniprot_accession(accession) {
+            return Err(BioMcpError::InvalidArgument(
+                "Reactome membership requires a UniProt accession".into(),
+            ));
+        }
+        let plan = RequestPlan::get(format!("data/mapping/UniProt/{accession}/pathways"));
+        let rows: Vec<ReactomePathwayRecordRaw> = self
+            .get_json(request_from_plan(&self.client, self.base.as_ref(), &plan))
+            .await?;
+        Ok(rows
+            .into_iter()
+            .filter(|r| {
+                r.schema_class.as_deref() == Some("Pathway")
+                    && r.species_name.as_deref() == Some("Homo sapiens")
+            })
+            .filter_map(|r| {
+                Some(ReactomePathwayHit {
+                    id: r.st_id?,
+                    name: r.display_name?,
+                })
+            })
+            .collect())
+    }
+
     pub(crate) fn get_pathway_plan(st_id: &str) -> Result<RequestPlan, BioMcpError> {
         let st_id = Self::normalize_stable_id(st_id)?;
         Ok(RequestPlan::get(format!("data/query/{st_id}")))
@@ -214,6 +254,12 @@ impl ReactomeClient {
             .get_json(request_from_plan(&self.client, self.base.as_ref(), &plan))
             .await?;
 
+        if resp.schema_class.as_deref() != Some("Pathway") {
+            return Err(BioMcpError::InvalidArgument(format!(
+                "Reactome {fallback_id} is not a confirmed Pathway (schemaClass={:?})",
+                resp.schema_class
+            )));
+        }
         Ok(Self::map_pathway_record(resp, &fallback_id))
     }
 
@@ -329,6 +375,8 @@ struct ReactomeSearchResponse {
 
 #[derive(Debug, Deserialize)]
 struct ReactomeSearchResult {
+    #[serde(default, rename = "typeName")]
+    type_name: Option<String>,
     #[serde(default)]
     entries: Vec<ReactomeSearchEntry>,
 }
@@ -354,6 +402,8 @@ struct ReactomeTopLevelPathway {
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct ReactomePathwayRecordRaw {
+    #[serde(default)]
+    schema_class: Option<String>,
     st_id: Option<String>,
     display_name: Option<String>,
     species_name: Option<String>,

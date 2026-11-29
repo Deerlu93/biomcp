@@ -126,7 +126,7 @@ sources stay out on their recorded open readings.
 | VariantValidator | 1 | direct_api | none | public VariantValidator service; provider terms apply to returned validation output | preserve VariantValidator source identity, warnings, and genomic descriptions when reusing results | <https://variantvalidator.org/> |
 | WHO Prequalification | 1 | direct_api | none | WHO content generally requires attribution; commercial reuse may require permission and third-party materials can carry separate rights | preserve WHO attribution, review commercial-use conditions, and check third-party material rights before republishing | <https://www.who.int/about/policies/publishing/copyright> |
 | WikiPathways | 1 | direct_api | none | CC0 | pathway content is dedicated to the public domain; attribution is still good scholarly practice | <https://www.wikipathways.org/terms.html> |
-| AlphaFold DB | 1 | indirect_only | not_applicable | AlphaFold DB structural predictions are published for broad open use | reuse is generally open, but preserve model/source provenance and article citations | <https://alphafold.ebi.ac.uk/faq> |
+| AlphaFold DB | 1 | direct_api | none | AlphaFold DB structural predictions are published for broad open use | reuse is generally open, but preserve model/source provenance and article citations | <https://alphafold.ebi.ac.uk/faq> |
 | Cancer Genome Interpreter | 3 | indirect_only | not_applicable | restricted: custom tool terms restrict external and commercial use | do not assume commercial reuse rights; the official terms restrict some external and commercial use | <https://www.cancergenomeinterpreter.org/conditions> |
 | ClinVar | 1 | direct_api | optional_env | NCBI public-domain submission archive | records are broadly reusable, but preserve accession/provenance and submitter context | <https://www.ncbi.nlm.nih.gov/clinvar/docs/maintenance_use/> |
 | COSMIC | 3 | indirect_only | not_applicable | BioMCP reads only MyVariant's COSMIC v68 snapshot — "the last freely available somatic variants from COSMIC before their licence change" (MyVariant metadata, checked 2026-09-27); the current cosmickb.org licence (commercial licence for commercial use including patient services and clinical reporting) governs COSMIC's current offering, not the v68 fields | the v68-era terms govern the fields BioMCP surfaces; the practical limit is the snapshot's age, not its licence; direct use of current COSMIC releases remains commercially restricted | <https://docs.myvariant.info/en/latest/doc/data_source.html> |
@@ -134,21 +134,25 @@ sources stay out on their recorded open readings.
 | DrugBank | 3 | indirect_only | not_applicable | custom DrugBank terms of use and licensing | use or redistribution of DrugBank content requires a DrugBank license; do not assume open downstream rights | <https://trust.drugbank.com/drugbank-trust-center/drugbank-terms-of-service> |
 | Drugs@FDA | 1 | indirect_only | not_applicable | FDA-origin public information | approval records are broadly reusable; avoid implying FDA endorsement | <https://open.fda.gov/apis/drug/drugsfda/> |
 | MONDO | 1 | indirect_only | not_applicable | CC BY 4.0 | reuse is allowed with attribution and ontology version tracking | <https://mondo.monarchinitiative.org/pages/download/> |
-| PDB | 1 | indirect_only | not_applicable | PDB archive data is CC0 1.0 | data is broadly reusable; attribution to original structure authors is encouraged | <https://www.rcsb.org/pages/usage-policy> |
+| PDB | 1 | direct_api | none | PDB archive data is CC0 1.0 | data is broadly reusable; attribution to original structure authors is encouraged | <https://www.rcsb.org/pages/usage-policy> |
+| PanglaoDB | 1 | direct_api | none | The provider publishes no licence or terms page linked from its marker download page; preserve attribution. | Preserve dataset version, original field meanings and source links. | No linked terms page |
+| PRIDE Archive | 1 | direct_api | none | Preserve the license returned by each PRIDE project; the checked example reports EBI terms of use. | Preserve dataset version, original field meanings and source links. | <https://www.ebi.ac.uk/about/terms-of-use> |
+| Cell Ontology | 1 | indirect_only | not_applicable | CC BY 4.0 | Preserve ontology release, term identifiers and source attribution. | <https://github.com/obophenotype/cell-ontology/blob/master/LICENSE> |
+
 
 ## Tier 1 - Baseline use without credentials
 
 ### AlphaFold DB
 
-- BioMCP surfaces: `get protein <id> structures`
-- Integration mode: `indirect_only`
-- BioMCP auth: `not_applicable`
-- Provider access / registration: surfaced through UniProt cross-references; no standalone BioMCP client
+- BioMCP surfaces: `get protein <id> alphafold`
+- Integration mode: `direct_api`
+- BioMCP auth: `none`
+- Provider access / registration: public AlphaFold DB prediction API
 - License / terms summary: AlphaFold DB structural predictions are published for broad open use
 - Redistribution / reuse summary: reuse is generally open, but preserve model/source provenance and article citations
 - Official terms URL: <https://alphafold.ebi.ac.uk/faq>
 Reviewed on: `2026-09-27`
-- Notes: BioMCP does not call AlphaFold DB directly. Structure links appear through UniProt cross-references.
+- Notes: Queries the official AlphaFold DB prediction API; exact accession filtering separates isoforms. Structure file links and model versions come from the response.
 
 ### ClinVar
 
@@ -237,21 +241,21 @@ Reviewed on: `2026-09-27`
 
 ### PDB
 
-- BioMCP surfaces: `get protein <id> structures`
-- Integration mode: `indirect_only`
-- BioMCP auth: `not_applicable`
-- Provider access / registration: surfaced through UniProt cross-references; no standalone BioMCP PDB client
+- BioMCP surfaces: `get protein <id> pdb`; `download --source pdb`
+- Integration mode: `direct_api`
+- BioMCP auth: `none`
+- Provider access / registration: public RCSB entry metadata and coordinate files; UniProt accession mappings
 - License / terms summary: PDB archive data is CC0 1.0
 - Redistribution / reuse summary: data is broadly reusable; attribution to original structure authors is encouraged
 - Official terms URL: <https://www.rcsb.org/pages/usage-policy>
 Reviewed on: `2026-09-27`
-- Notes: BioMCP currently exposes PDB identifiers from UniProt rather than querying RCSB PDB directly.
+- Notes: Protein-to-PDB mappings come from UniProt. Entry validation and coordinate downloads use official RCSB APIs and files.
 
 ## Source notes
 
 - `PubMed`, `PubTator3`, `Europe PMC`, `LitSense2`, `NCBI E-utilities`, `PMC OA`, `NCBI ID Converter`, `Semantic Scholar`, and `Figshare` are separate direct inventory rows inside BioMCP's article stack because search, annotation, identifier, PDF metadata, full-text, and asset-byte responsibilities come from different NCBI/EMBL/AI2/Figshare service surfaces. PMC article HTML is documented as a PMC web fallback in the data-source matrix rather than as a separate source-client row.
 - `OpenFDA FAERS`, `OpenFDA label`, `OpenFDA shortage`, and `Drugs@FDA` are user-facing provenance labels that resolve back to the `OpenFDA` direct row plus the `Drugs@FDA` indirect row.
-- `AlphaFold DB` and `PDB` are indirect-only because BioMCP currently surfaces those structure IDs via `UniProt` cross-references rather than maintaining standalone source clients.
+- `AlphaFold DB` now has a direct prediction API. PDB mappings still use UniProt, while entry validation and coordinate downloads use RCSB directly.
 - `COSMIC` is indirect-only provenance through `MyVariant.info`. Direct COSMIC integration is not part of BioMCP's supported source surface because the provider's licensing model creates unacceptable redistribution and deployment risk for an MIT-licensed open tool.
 ### Cell Model Passports
 
@@ -894,6 +898,43 @@ Reviewed on: `2026-09-27`
 - Official terms URL: <https://www.wikipathways.org/terms.html>
 - Reviewed on: `2026-09-28`
 - Notes: Verified 2026-09-28 against the live terms page (adopts CC0); the classic site is retired and its URLs are dead.
+
+### PanglaoDB
+
+- BioMCP surfaces: `search marker`
+- Integration mode: `direct_api`
+- BioMCP auth: `none`
+- Provider access / registration: public download
+- License / terms summary: The provider publishes no licence or terms page linked from its marker download page; preserve attribution.
+- Redistribution / reuse summary: Preserve dataset version, original field meanings and source links.
+- Official terms URL: No linked terms page
+Reviewed on: `2026-11-30`
+- Notes: Direct HTTP download of the official published marker table, queried from a validated local snapshot. No dedicated REST API is assumed.
+
+### PRIDE Archive
+
+- BioMCP surfaces: `search pride`
+- Integration mode: `direct_api`
+- BioMCP auth: `none`
+- Provider access / registration: public API
+- License / terms summary: Preserve the license returned by each PRIDE project; the checked example reports EBI terms of use.
+- Redistribution / reuse summary: Preserve dataset version, original field meanings and source links.
+- Official terms URL: <https://www.ebi.ac.uk/about/terms-of-use>
+Reviewed on: `2026-11-30`
+- Notes: Patched source integration; data refresh is CLI-only.
+
+### Cell Ontology
+
+- BioMCP surfaces: `search cell-type`; `get cell-type <CL:id>`
+- Integration mode: `indirect_only`
+- BioMCP auth: `not_applicable`
+- Provider access / registration: public Cell Ontology index through OLS4
+- License / terms summary: CC BY 4.0
+- Redistribution / reuse summary: Preserve ontology release, term identifiers and source attribution.
+- Official terms URL: <https://github.com/obophenotype/cell-ontology/blob/master/LICENSE>
+Reviewed on: `2026-11-30`
+- Notes: OLS index versions are checked separately from the official Cell Ontology release.
+
 
 ## Tier 2 - Credential, account, or license required for the BioMCP feature
 

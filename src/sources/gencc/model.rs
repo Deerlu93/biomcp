@@ -132,8 +132,14 @@ impl GenCcDataset {
             if record.len() != HEADER.len() {
                 return Err(ParseError::Invalid);
             }
-            for field in &record {
-                if field.len() > MAX_FIELD_BYTES || field.chars().any(char::is_control) {
+            for (index, field) in record.iter().enumerate() {
+                // The upstream export quotes tabs/newlines in submitted labels
+                // and notes. These raw fields are not displayed as assertions.
+                let free_text = matches!(index, 6 | 7 | 14..=23 | 26 | 29);
+                let unsafe_control = field
+                    .chars()
+                    .any(|ch| ch.is_control() && !(free_text && matches!(ch, '\t' | '\r' | '\n')));
+                if field.len() > MAX_FIELD_BYTES || unsafe_control {
                     return Err(ParseError::Invalid);
                 }
             }

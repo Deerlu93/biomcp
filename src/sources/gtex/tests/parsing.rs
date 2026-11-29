@@ -32,7 +32,7 @@ fn resolve_versioned_id_uses_gene_search_response() {
 }
 
 #[test]
-fn resolve_versioned_id_returns_first_non_empty_fallback() {
+fn resolve_versioned_id_rejects_unrelated_fallback() {
     let resp: GtexGeneSearchResponse = decode(
         "gene_search_fallback",
         fixture!("gene_search_fallback.json"),
@@ -40,7 +40,7 @@ fn resolve_versioned_id_returns_first_non_empty_fallback() {
     let resolved =
         GtexClient::resolve_versioned_gencode_id_from_response("ENSG00000999999", resp).unwrap();
 
-    assert_eq!(resolved.as_deref(), Some("ENSG00000157764.12"));
+    assert!(resolved.is_none());
 }
 
 #[test]

@@ -11,7 +11,9 @@ use serde::{Deserialize, Serialize};
 use crate::entities::cell_line::unique_identifier_accession;
 use crate::error::BioMcpError;
 use crate::sources::cellosaurus::{CellosaurusClient, IDENTIFIER_BATCH_SIZE};
-use crate::sources::hpa::{HPA_CELL_LINE_FILE_DATE, HpaCellLineExpression, HpaClient};
+#[cfg(test)]
+use crate::sources::hpa::HPA_CELL_LINE_FILE_DATE;
+use crate::sources::hpa::{HpaCellLineExpression, HpaClient};
 use crate::sources::mygene::MyGeneClient;
 
 pub(crate) const GENE_CELL_LINES_SOURCE: &str = "Human Protein Atlas";
@@ -64,7 +66,7 @@ impl GeneCellLines {
 /// date, and the license is the one the Human Protein Atlas publishes.
 pub(crate) fn gene_cell_lines_attribution(data_as_of: &str) -> String {
     format!(
-        "Human Protein Atlas, files dated {data_as_of}, {GENE_CELL_LINES_LICENSE}. proteinatlas.org"
+        "Human Protein Atlas, checked at {data_as_of}, {GENE_CELL_LINES_LICENSE}. proteinatlas.org"
     )
 }
 
@@ -188,8 +190,8 @@ pub(crate) async fn load(symbol: &str, group: &str) -> Result<GeneCellLines, Bio
         ensembl_id,
         group: plan_group,
         total: expressions.len(),
-        data_as_of: HPA_CELL_LINE_FILE_DATE.to_string(),
-        data_as_of_kind: "release".to_string(),
+        data_as_of: chrono::Utc::now().to_rfc3339(),
+        data_as_of_kind: "retrieved".to_string(),
         notes,
         rows: build_rows(&expressions, &accessions),
     })

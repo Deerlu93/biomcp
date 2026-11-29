@@ -57,9 +57,14 @@
 - `biomcp search article --gene BRAF --disease melanoma --limit 3 --type research-article`
 - `biomcp search article --gene BRAF --disease melanoma --limit 3 --type review`
 
-## Pathways (unknown)
-Error: API request to Reactome failed. Retry the remote source.
-- `biomcp search pathway --query BRAF --limit 3`
+## Pathways (at least 3)
+|ID|Name|
+|---|---|
+|R-HSA-6802952|Signaling by BRAF and RAF1 fusions|
+|R-HSA-6802948|Signaling by high-kinase activity BRAF mutants|
+|R-HSA-6802946|Signaling by moderate kinase activity BRAF mutants|
+
+- `biomcp get pathway R-HSA-6802952`
 
 
 

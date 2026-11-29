@@ -116,6 +116,10 @@ fn sections_contain(sections: &[String], expected: &str) -> bool {
 pub(super) fn command_requests_json(command: &Commands) -> bool {
     match command {
         Commands::Get { entity } => match entity {
+            GetEntity::Hpa(args)
+            | GetEntity::Pride(args)
+            | GetEntity::CellType(args)
+            | GetEntity::Gtex(args) => sections_request_json(&args.sections),
             GetEntity::Author(_) => false,
             GetEntity::Gene(args) => sections_request_json(&args.sections),
             GetEntity::Article(args) => sections_request_json(&args.sections),
@@ -225,7 +229,9 @@ impl JsonResponseContract {
                 collection_paths: &[STRUCTURES_PATH],
             },
             Commands::Enrich(_) => Self::RESULTS,
-            Commands::Study { .. }
+            Commands::Download(_)
+            | Commands::Database { .. }
+            | Commands::Study { .. }
             | Commands::Health(_)
             | Commands::Cache { .. }
             | Commands::Ema { .. }
@@ -289,7 +295,11 @@ impl JsonResponseContract {
             SearchEntity::AdverseEvent(args) if args.source.eq_ignore_ascii_case("vaers") => {
                 Self::NONE
             }
-            SearchEntity::Gene(_)
+            SearchEntity::Hpa(_)
+            | SearchEntity::Pride(_)
+            | SearchEntity::CellType(_)
+            | SearchEntity::Marker(_)
+            | SearchEntity::Gene(_)
             | SearchEntity::Disease(_)
             | SearchEntity::Diagnostic(_)
             | SearchEntity::Pgx(_)

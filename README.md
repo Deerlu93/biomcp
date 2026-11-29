@@ -6,11 +6,70 @@ One binary. One grammar. Evidence from the biomedical sources you already trust.
 
 BioMCP retrieves data from upstream biomedical sources. Those sources' terms govern how you use the data they return: some restrict commercial or clinical use. Check each source's terms and obtain any licence you need before relying on the data. See [Source Licensing and Terms](docs/reference/source-licensing.md) for the per-source breakdown.
 
+## Deerlu93 patched build
+
+本分支基于上游稳定版 **v0.9.3**。补丁包含原生 Rust CLI、同一二进制提供的 MCP，以及精简后的 agent skill。
+
+| 补丁 | 更新后的行为 |
+|---|---|
+| 结构查询崩溃 | 修复 UniProt 数据被登记为 PDBe 引发的 provenance panic |
+| AlphaFold / PDB | 独立获取预测模型与实验结构；保留精确 accession、isoform、模型版本及官方文件链接 |
+| GTEx | 从官方元数据选择最新成人发布版及匹配的 GENCODE；支持显式固定数据集，返回版本信息 |
+| HPA | 保留原有摘要；增加全部公开查询字段、完整细胞系表达、成像上下文、MS/DVP 数值与 XML 视图 |
+| PanglaoDB | 新增按基因、细胞类型、物种查询标记的入口；校验本地快照，保留真实发布日期 |
+| PRIDE | 新增项目、文件索引和 UniProt 蛋白证据查询；区分关键词命中与蛋白证据 |
+| Cell Ontology | 新增 CL 搜索、术语详情及层级关系，保留本体版本和 OLS 加载时间 |
+| Reactome | 使用真实 UniProt 成员映射，只接受确认的 Pathway，拒绝把蛋白实体当作通路 |
+| PubMed / 引用排序 | 保留布尔语义、短语与字段语法；引用计数缺失时说明实际排序限制 |
+| GenCC | 接受官方 CSV 自由文本中的合法空白；为共享 XDG / 系统 home 链接提供私有存储路径 |
+| 更新与 skill | 统一 CLI 数据更新入口；区分发布版、模型版本、检查时间与程序版本；精简 CLI/MCP 使用说明 |
+
+### 使用示例
+
+```bash
+biomcp get protein P04637 alphafold --json
+biomcp get protein P04637 pdb --json
+biomcp download --source alphafold --id P04637 --format cif --out tp53_af.cif
+biomcp download --source pdb --id 1TUP --format cif --out 1tup.cif
+biomcp get gtex TP53 --limit 100 --json
+biomcp get gtex TP53 --dataset gtex_v8 --limit 100 --json
+biomcp get hpa catalog --json
+biomcp get hpa TP53 cell_lines --limit 100 --offset 0 --json
+biomcp get hpa TP53 cell_lines --group leukemia --json
+biomcp get hpa TP53 images --limit 5 --json
+biomcp get hpa TP53 ms --limit 100 --json
+biomcp search hpa --query TP53 --columns g,eg,t_ms_liver,blconcms --json
+biomcp search marker --gene CD14 --species human --json
+biomcp search marker --cell-type monocyte --species human --json
+biomcp search pride --protein P04637 --limit 5 --json
+biomcp get pride PXD000001 files --json
+biomcp search cell-type --query "CD14-positive monocyte" --json
+biomcp get cell-type CL:0001054 parents --json
+biomcp database status --json
+biomcp database update --all --dry-run --json
+biomcp database update --all --json
+biomcp database update --source gencc --json
+```
+
+MCP 继续提供原有七个工具。查询优先使用结构化 `search/get`；`--help`、数据库更新与文件下载使用本地 CLI。`database` 与 `download` 不进入 MCP 只读命令列表。
+
+AlphaFold 的 `.pdb` 文件表示坐标格式，不能据此认定模型来自 PDB 数据库。模型版本由 AlphaFold API 提供；有多个片段时用 `download --model-id` 精确选择。PDB/CL 层级/PRIDE 文件按页获取；PRIDE 和 CL 层级的 offset 必须是 limit 的整数倍。HPA `columns` 对应官方字段目录；section 是便利视图，原始单位与缺失值保持不变，大文件按需下载。
+
+### 数据版本与验证
+
+2026-11-30 已核对：GTEx v11 / GENCODE v47、HPA 26.0、Reactome 98、CL 2026-11-13。PanglaoDB 官网当前仍提供 2020-03-27 的标记表；重新下载不会改变其发布日期。PRIDE/PDB 是持续更新的档案库，不伪造统一数据库版本。
+
+`database update` 覆盖八类本地快照与八类在线来源检查，保存逐来源结果、检查时间和本地文件 SHA256。失败保留旧快照并返回非零状态；未变化不算失败。HTTP 缓存不做全量清空，程序自更新与数据更新相互独立。
+
+已升级兼容依赖（包括 Tokio、calamine/zip、rustls-webpki、URL 与 Zstandard），并移除不再适用的 ZIP advisory 忽略项。RustSec 仍报告 rmcp Streamable HTTP client 的无界响应告警（修复要求 SDK 3.9 主版本迁移），以及 chrono、humantime、pin-utils 的无安全升级维护告警；本补丁没有新增忽略项来掩盖这些问题。
+
+补丁验证包含离线 fixture 回归、Rust 解析/分派测试、真实公共 API 查询及 CLI/MCP 边界检查。具体检查结果随 PR 记录；尚未通过的检查不会标记为通过。
+
 ## What is BioMCP?
 
-BioMCP is one CLI binary over a single command grammar that reaches 71 trusted
+BioMCP is one CLI binary over a single command grammar that reaches 75 trusted
 biomedical sources directly (PubMed, ClinVar, ClinicalTrials.gov, OncoKB,
-Reactome, and more; ten further sources arrive inside another source's
+Reactome, and more; 9 further sources arrive inside another source's
 answer). It is also an MCP (Model Context Protocol) server, so the same tools are
 available to AI agents such as Claude Code, Codex, and Claude Desktop.
 

@@ -285,9 +285,23 @@ pub(crate) const SOURCE_STATE_ROWS: &[SourceStateRow] = &[
     ),
     state(
         "protein",
+        "alphafold",
+        "AlphaFold models",
+        &["AlphaFold DB"],
+        Aggregation::Additive,
+    ),
+    state(
+        "protein",
+        "pdb",
+        "Experimental PDB structures",
+        &["UniProt"],
+        Aggregation::Additive,
+    ),
+    state(
+        "protein",
         "structures",
         "Structures",
-        &["PDBe"],
+        &["UniProt"],
         Aggregation::Additive,
     ),
     state(
@@ -667,6 +681,13 @@ pub(crate) const SELECTOR_ROWS: &[SelectorRow] = &[
         SelectorClass::Canonical,
         Some("structures"),
     ),
+    selector(
+        "protein",
+        "alphafold",
+        SelectorClass::Canonical,
+        Some("alphafold"),
+    ),
+    selector("protein", "pdb", SelectorClass::Canonical, Some("pdb")),
     selector("protein", "all", SelectorClass::Aggregate, None),
     selector("drug", "label", SelectorClass::Canonical, Some("label")),
     selector("drug", "regulatory", SelectorClass::Aggregate, None),
@@ -964,5 +985,27 @@ mod recovery_tests {
             recovery_route("variant_structure", "domains"),
             Some(RecoveryRoute::VariantStructure)
         );
+    }
+}
+
+#[cfg(test)]
+mod patched_provider_tests {
+    #[test]
+    fn protein_structure_providers_match_their_actual_clients() {
+        assert!(super::allows_sources(
+            "protein",
+            "structures",
+            &["UniProt".to_string()]
+        ));
+        assert!(!super::allows_sources(
+            "protein",
+            "structures",
+            &["PDBe".to_string()]
+        ));
+        assert!(super::allows_sources(
+            "protein",
+            "alphafold",
+            &["AlphaFold DB".to_string()]
+        ));
     }
 }

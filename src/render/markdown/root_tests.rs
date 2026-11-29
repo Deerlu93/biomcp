@@ -451,6 +451,8 @@ fn markdown_detail_outputs_label_variant_protein_pgx_and_openfda_sources() {
         length: Some(766),
         function: Some("Kinase function.".to_string()),
         structures: vec!["6V34".to_string()],
+        alphafold: None,
+        pdb: None,
         structure_count: Some(1),
         domains: vec![crate::entities::protein::ProteinDomain {
             accession: "IPR000719".to_string(),

@@ -3,21 +3,21 @@
     "id": "alphafold-db",
     "name": "AlphaFold DB",
     "tier": 1,
-    "integration_mode": "indirect_only",
-    "via": "UniProt",
+    "integration_mode": "direct_api",
+    "via": null,
     "bioMcp_surfaces": [
-      "get protein <id> structures"
+      "get protein <id> alphafold"
     ],
-    "bioMcp_auth": "not_applicable",
+    "bioMcp_auth": "none",
     "commercial_terms": null,
     "env_var": null,
-    "provider_access": "surfaced through UniProt cross-references; no standalone BioMCP client",
+    "provider_access": "public AlphaFold DB prediction API",
     "license_summary": "AlphaFold DB structural predictions are published for broad open use",
     "redistribution_summary": "reuse is generally open, but preserve model/source provenance and article citations",
     "terms_url": "https://alphafold.ebi.ac.uk/faq",
     "key_url": null,
     "reviewed_on": "2026-09-27",
-    "notes": "BioMCP does not call AlphaFold DB directly. Structure links appear through UniProt cross-references."
+    "notes": "Queries the official AlphaFold DB prediction API; exact accession filtering separates isoforms. Structure file links and model versions come from the response."
   },
   {
     "id": "alphagenome",
@@ -390,7 +390,7 @@
     "commercial_terms": null,
     "env_var": null,
     "provider_access": "surfaced indirectly through cached MyVariant.info fields; no standalone BioMCP COSMIC client",
-    "license_summary": "BioMCP reads COSMIC only through MyVariant.info, whose COSMIC fields are the v68 snapshot \u2014 per MyVariant's metadata: 'COSMIC v68 was imported from UCSC database dump. This is the last freely available somatic variants from COSMIC before their licence change' (checked 2026-09-27). The v68-era terms, not the current cosmickb.org licence, govern those fields. The current licence requires a commercial licence for commercial use including patient services and clinical reporting; it governs COSMIC's current direct offering only. The practical limit of the v68 fields is age, not licence.",
+    "license_summary": "BioMCP reads COSMIC only through MyVariant.info, whose COSMIC fields are the v68 snapshot — per MyVariant's metadata: 'COSMIC v68 was imported from UCSC database dump. This is the last freely available somatic variants from COSMIC before their licence change' (checked 2026-09-27). The v68-era terms, not the current cosmickb.org licence, govern those fields. The current licence requires a commercial licence for commercial use including patient services and clinical reporting; it governs COSMIC's current direct offering only. The practical limit of the v68 fields is age, not licence.",
     "redistribution_summary": "MyVariant's COSMIC v68 snapshot predates the current COSMIC licence; treat the fields under the v68-era terms and cite MyVariant as the serving source. Direct use of current COSMIC releases remains commercially restricted.",
     "terms_url": "https://docs.myvariant.info/en/latest/doc/data_source.html",
     "key_url": null,
@@ -762,7 +762,8 @@
     "integration_mode": "direct_api",
     "via": null,
     "bioMcp_surfaces": [
-      "get gene <symbol> expression"
+      "get gene <symbol> expression",
+      "get gtex <gene> --dataset <dataset>"
     ],
     "bioMcp_auth": "none",
     "commercial_terms": null,
@@ -773,7 +774,7 @@
     "terms_url": "https://gtexportal.org/home/documentationPage",
     "key_url": null,
     "reviewed_on": "2026-09-27",
-    "notes": "BioMCP only queries public GTEx expression endpoints, not controlled-access donor-level data."
+    "notes": "Defaults to the latest published adult GTEx dataset with matching GENCODE metadata. Explicit dataset selection preserves reproducibility."
   },
   {
     "id": "gtr",
@@ -848,7 +849,10 @@
     "via": null,
     "bioMcp_surfaces": [
       "get gene <symbol> hpa",
-      "gene cell-lines <symbol> --group <group>"
+      "gene cell-lines <symbol> --group <group>",
+      "get hpa <gene>",
+      "get hpa catalog",
+      "search hpa --columns <codes>"
     ],
     "bioMcp_auth": "none",
     "commercial_terms": null,
@@ -1328,21 +1332,22 @@
     "id": "pdb",
     "name": "PDB",
     "tier": 1,
-    "integration_mode": "indirect_only",
-    "via": "UniProt",
+    "integration_mode": "direct_api",
+    "via": null,
     "bioMcp_surfaces": [
-      "get protein <id> structures"
+      "get protein <id> pdb",
+      "download --source pdb"
     ],
-    "bioMcp_auth": "not_applicable",
+    "bioMcp_auth": "none",
     "commercial_terms": null,
     "env_var": null,
-    "provider_access": "surfaced through UniProt cross-references; no standalone BioMCP PDB client",
+    "provider_access": "public RCSB entry metadata and coordinate files; UniProt accession mappings",
     "license_summary": "PDB archive data is CC0 1.0",
     "redistribution_summary": "data is broadly reusable; attribution to original structure authors is encouraged",
     "terms_url": "https://www.rcsb.org/pages/usage-policy",
     "key_url": null,
     "reviewed_on": "2026-09-27",
-    "notes": "BioMCP currently exposes PDB identifiers from UniProt rather than querying RCSB PDB directly."
+    "notes": "Protein-to-PDB mappings come from UniProt. Entry validation and coordinate downloads use official RCSB APIs and files."
   },
   {
     "id": "pharmacodb",
@@ -1713,5 +1718,66 @@
     "key_url": null,
     "reviewed_on": "2026-09-28",
     "notes": "Verified against the live terms page 2026-09-28: WikiPathways adopts the CC0 waiver for its content; the classic site is retired."
+  },
+  {
+    "id": "panglaodb",
+    "name": "PanglaoDB",
+    "tier": 1,
+    "integration_mode": "direct_api",
+    "via": null,
+    "bioMcp_surfaces": [
+      "search marker"
+    ],
+    "bioMcp_auth": "none",
+    "commercial_terms": null,
+    "env_var": null,
+    "provider_access": "public download",
+    "license_summary": "The provider publishes no licence or terms page linked from its marker download page; preserve attribution.",
+    "redistribution_summary": "Preserve dataset version, original field meanings and source links.",
+    "terms_url": null,
+    "key_url": null,
+    "reviewed_on": "2026-11-30",
+    "notes": "Direct HTTP download of the official published marker table, queried from a validated local snapshot. No dedicated REST API is assumed."
+  },
+  {
+    "id": "pride",
+    "name": "PRIDE Archive",
+    "tier": 1,
+    "integration_mode": "direct_api",
+    "via": null,
+    "bioMcp_surfaces": [
+      "search pride"
+    ],
+    "bioMcp_auth": "none",
+    "commercial_terms": null,
+    "env_var": null,
+    "provider_access": "public API",
+    "license_summary": "Preserve the license returned by each PRIDE project; the checked example reports EBI terms of use.",
+    "redistribution_summary": "Preserve dataset version, original field meanings and source links.",
+    "terms_url": "https://www.ebi.ac.uk/about/terms-of-use",
+    "key_url": null,
+    "reviewed_on": "2026-11-30",
+    "notes": "Patched source integration; data refresh is CLI-only."
+  },
+  {
+    "id": "cell-ontology",
+    "name": "Cell Ontology",
+    "tier": 1,
+    "integration_mode": "indirect_only",
+    "via": "OLS4",
+    "bioMcp_surfaces": [
+      "search cell-type",
+      "get cell-type <CL:id>"
+    ],
+    "bioMcp_auth": "not_applicable",
+    "commercial_terms": null,
+    "env_var": null,
+    "provider_access": "public Cell Ontology index through OLS4",
+    "license_summary": "CC BY 4.0",
+    "redistribution_summary": "Preserve ontology release, term identifiers and source attribution.",
+    "terms_url": "https://github.com/obophenotype/cell-ontology/blob/master/LICENSE",
+    "key_url": null,
+    "reviewed_on": "2026-11-30",
+    "notes": "OLS index versions are checked separately from the official Cell Ontology release."
   }
 ]

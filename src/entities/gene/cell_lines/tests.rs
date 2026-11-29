@@ -253,7 +253,7 @@ fn the_attribution_line_names_the_recorded_file_date_and_the_confirmed_license()
     assert_eq!(HPA_CELL_LINE_FILE_DATE, "2025-11-05");
     assert_eq!(
         gene_cell_lines_attribution(HPA_CELL_LINE_FILE_DATE),
-        "Human Protein Atlas, files dated 2025-11-05, CC BY 4.0. proteinatlas.org"
+        "Human Protein Atlas, checked at 2025-11-05, CC BY 4.0. proteinatlas.org"
     );
 }
 

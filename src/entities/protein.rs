@@ -37,6 +37,10 @@ pub struct Protein {
     pub function: Option<String>,
     #[serde(default)]
     pub structures: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub alphafold: Option<serde_json::Value>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pdb: Option<serde_json::Value>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub structure_count: Option<usize>,
     #[serde(default)]
@@ -113,12 +117,16 @@ const PROTEIN_SECTION_DOMAINS: &str = "domains";
 const PROTEIN_SECTION_INTERACTIONS: &str = "interactions";
 const PROTEIN_SECTION_COMPLEXES: &str = "complexes";
 const PROTEIN_SECTION_STRUCTURES: &str = "structures";
+const PROTEIN_SECTION_ALPHAFOLD: &str = "alphafold";
+const PROTEIN_SECTION_PDB: &str = "pdb";
 const PROTEIN_SECTION_ALL: &str = "all";
 pub(crate) const PROTEIN_OUTCOME_KEYS: &[&str] = &[
     PROTEIN_SECTION_DOMAINS,
     PROTEIN_SECTION_INTERACTIONS,
     PROTEIN_SECTION_COMPLEXES,
     PROTEIN_SECTION_STRUCTURES,
+    PROTEIN_SECTION_ALPHAFOLD,
+    PROTEIN_SECTION_PDB,
 ];
 fn deserialize_protein_section_outcomes<'de, D>(
     deserializer: D,
@@ -143,6 +151,8 @@ pub const PROTEIN_SECTION_NAMES: &[&str] = &[
     PROTEIN_SECTION_INTERACTIONS,
     PROTEIN_SECTION_COMPLEXES,
     PROTEIN_SECTION_STRUCTURES,
+    PROTEIN_SECTION_ALPHAFOLD,
+    PROTEIN_SECTION_PDB,
     PROTEIN_SECTION_ALL,
 ];
 
@@ -198,6 +208,8 @@ struct ProteinSections {
     include_interactions: bool,
     include_complexes: bool,
     include_structures: bool,
+    include_alphafold: bool,
+    include_pdb: bool,
 }
 
 fn parse_sections(sections: &[String]) -> Result<ProteinSections, BioMcpError> {
@@ -218,6 +230,8 @@ fn parse_sections(sections: &[String]) -> Result<ProteinSections, BioMcpError> {
             PROTEIN_SECTION_INTERACTIONS => out.include_interactions = true,
             PROTEIN_SECTION_COMPLEXES => out.include_complexes = true,
             PROTEIN_SECTION_STRUCTURES => out.include_structures = true,
+            PROTEIN_SECTION_ALPHAFOLD => out.include_alphafold = true,
+            PROTEIN_SECTION_PDB => out.include_pdb = true,
             PROTEIN_SECTION_ALL => include_all = true,
             _ => {
                 return Err(BioMcpError::InvalidArgument(format!(
@@ -233,6 +247,8 @@ fn parse_sections(sections: &[String]) -> Result<ProteinSections, BioMcpError> {
         out.include_interactions = true;
         out.include_complexes = true;
         out.include_structures = true;
+        out.include_alphafold = true;
+        out.include_pdb = true;
     }
 
     Ok(out)
@@ -529,6 +545,52 @@ pub async fn get_with_structure_limit(
         );
     }
 
+    for (key, enabled, provider) in [
+        (
+            "alphafold",
+            parsed_sections.include_alphafold,
+            "AlphaFold DB",
+        ),
+        ("pdb", parsed_sections.include_pdb, "UniProt"),
+    ] {
+        if !enabled {
+            continue;
+        }
+        let result = if key == "alphafold" {
+            crate::sources::data_access::structures::alphafold(&accession).await
+        } else {
+            crate::sources::data_access::structures::pdb(
+                &accession,
+                structure_limit.unwrap_or(DEFAULT_STRUCTURE_LIMIT),
+                structure_offset.unwrap_or(0),
+            )
+            .await
+        };
+        let outcome = match result {
+            Ok(value) => {
+                let empty = if key == "alphafold" {
+                    value["models"].as_array().is_some_and(Vec::is_empty)
+                } else {
+                    value["results"].as_array().is_some_and(Vec::is_empty)
+                };
+                if key == "alphafold" {
+                    protein.alphafold = Some(value)
+                } else {
+                    protein.pdb = Some(value)
+                };
+                if empty {
+                    SectionOutcome::empty(provider)
+                } else {
+                    SectionOutcome::data(provider)
+                }
+            }
+            Err(err) => SectionOutcome::unavailable_message(format!(
+                "{provider} structure query failed: {err}"
+            )),
+        };
+        protein.section_outcomes.complete(key, outcome);
+    }
+
     let interaction_query = protein
         .gene_symbol
         .as_deref()
@@ -796,6 +858,8 @@ mod tests {
             length: Some(766),
             function: None,
             structures: Vec::new(),
+            alphafold: None,
+            pdb: None,
             structure_count: None,
             domains: Vec::new(),
             interactions: Vec::new(),

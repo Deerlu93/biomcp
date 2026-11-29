@@ -15,6 +15,7 @@ fn map_search_response_extracts_entries_and_limits_results() {
     let resp: ReactomeSearchResponse = serde_json::from_value(serde_json::json!({
         "totalResults": 10,
         "results": [{
+            "typeName": "Pathway",
             "entries": [
                 {"stId": "R-HSA-1", "name": "A <b>pathway</b>"},
                 {"id": "R-HSA-2", "name": "B pathway"}
@@ -58,4 +59,18 @@ fn decode_json_response_maps_http_and_json_errors() {
         ReactomeClient::decode_json_response::<ReactomeSearchResponse>(StatusCode::OK, b"not json")
             .unwrap_err();
     assert!(matches!(err, BioMcpError::ApiJson { .. }));
+}
+
+#[test]
+fn search_filters_non_pathway_groups_before_limiting() {
+    let response: ReactomeSearchResponse =
+        serde_json::from_value(serde_json::json!({"totalResults":3,"results":[
+            {"typeName":"Protein","entries":[{"stId":"R-HSA-69488","name":"TP53"}]},
+            {"entries":[{"stId":"R-HSA-unknown","name":"Unknown type"}]},
+            {"typeName":"Pathway","entries":[{"stId":"R-HSA-69563","name":"p53 regulation"}]}
+        ]}))
+        .unwrap();
+    let (rows, _) = ReactomeClient::map_search_response(response, 1);
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].id, "R-HSA-69563");
 }

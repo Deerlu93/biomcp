@@ -1186,3 +1186,14 @@ async fn cross_process_first_use_elects_one_leader_and_settles_followers() {
         server.abort();
     }
 }
+
+#[test]
+fn quoted_free_text_whitespace_does_not_reject_valid_assertions() {
+    let (header,mut row)=one_row();
+    set(&mut row,17,"submitted\tdisease label");
+    set(&mut row,26,"first paragraph\nsecond paragraph\r\n");
+    let data=csv_bytes(&header,&[row.clone()]);
+    assert!(GenCcDataset::parse(&data,&AtomicBool::new(false)).is_ok());
+    set(&mut row,26,"terminal escape \u{001b}[31m");
+    assert!(GenCcDataset::parse(&csv_bytes(&header,&[row]),&AtomicBool::new(false)).is_err());
+}

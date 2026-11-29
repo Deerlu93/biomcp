@@ -156,6 +156,15 @@ pub(super) fn article_search_warnings(
     let mut warnings = article_search_warning(filters.sort)
         .into_iter()
         .collect::<Vec<_>>();
+    if filters.sort == crate::entities::article::ArticleSort::Citations
+        && results.iter().any(|row| row.citation_count.is_none())
+    {
+        let all_missing = results.iter().all(|row| row.citation_count.is_none());
+        warnings.push(ArticleSearchWarning {
+            code: if all_missing {"citation_counts_unavailable"} else {"partial_citation_coverage"},
+            message: if all_missing {"Citation counts are unavailable; this candidate page falls back to publication date, not citation ranking."} else {"Citation counts cover only part of this candidate page; known counts sort first, and unknown counts remain missing."},
+        });
+    }
     let has_keyword = filters
         .keyword
         .as_deref()

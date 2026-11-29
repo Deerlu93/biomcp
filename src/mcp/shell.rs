@@ -153,8 +153,19 @@ fn string_array_schema() -> Value {
 /// The typed search entities, in catalog order. The root schema enum,
 /// the per-entity branch builder, and the argument checks share this one
 /// list so they cannot drift.
-const ENTITIES: [&str; 8] = [
-    "author", "gene", "pgx", "gwas", "article", "trial", "variant", "protein",
+const ENTITIES: [&str; 12] = [
+    "hpa",
+    "pride",
+    "marker",
+    "cell-type",
+    "author",
+    "gene",
+    "pgx",
+    "gwas",
+    "article",
+    "trial",
+    "variant",
+    "protein",
 ];
 
 fn typed_search_branch(entity: &str) -> Value {
@@ -234,6 +245,16 @@ fn typed_search_branch(entity: &str) -> Value {
             ],
             &["query", "gene", "hgvsp"],
         ),
+        "hpa" => (&[("query", "text"), ("columns", "text")], &["query"]),
+        "pride" => (
+            &[("query", "text"), ("protein", "text")],
+            &["query", "protein"],
+        ),
+        "marker" => (
+            &[("gene", "text"), ("cell_type", "text"), ("species", "text")],
+            &["gene", "cell_type"],
+        ),
+        "cell-type" => (&[("query", "text")], &["query"]),
         "protein" => (
             &[
                 ("query", "text"),
@@ -799,6 +820,8 @@ fn is_allowed_mcp_command(cli: &crate::cli::Cli) -> bool {
                 Some(crate::cli::skill::SkillCommand::Status { .. })
                 | Some(crate::cli::skill::SkillCommand::Install { .. }),
         }
+        | Commands::Download(_)
+        | Commands::Database { .. }
         | Commands::Cache { .. }
         | Commands::Ema { .. }
         | Commands::Who { .. }
@@ -1089,6 +1112,21 @@ fn get_args(input: TypedGet) -> Result<Vec<String>, McpError> {
             return Err(input_error("invalid variant assembly"));
         }
         args.extend(["--assembly".into(), assembly]);
+    }
+    for field in ["limit", "offset", "group", "columns", "dataset"] {
+        if let Some(value) = object.get(field) {
+            if matches!(field, "limit" | "offset") {
+                let n = value
+                    .as_u64()
+                    .ok_or_else(|| input_error(format!("{field} must be a nonnegative integer")))?;
+                if field == "limit" && !(1..=100).contains(&n) {
+                    return Err(input_error("limit must be 1-100"));
+                }
+                args.extend([format!("--{field}"), n.to_string()]);
+            } else {
+                args.extend([format!("--{field}"), checked_text(value, field, 4096)?]);
+            }
+        }
     }
     args.push(id);
     args.extend(typed_trial_source_args(&entity, object.get("source"))?);
@@ -2194,7 +2232,8 @@ mod tests {
         assert_eq!(
             get_keys,
             vec![
-                "assembly", "entity", "id", "json", "pdf", "sections", "source"
+                "assembly", "columns", "dataset", "entity", "group", "id", "json", "limit",
+                "offset", "pdf", "sections", "source"
             ]
         );
         assert_eq!(get["required"], json!(["entity", "id"]));

@@ -14,6 +14,10 @@ pub struct SourceProvider {
 }
 
 impl SourceProvider {
+    pub const ALPHAFOLD_DB: Self = Self::new("AlphaFold DB");
+    pub const PANGLAODB: Self = Self::new("PanglaoDB");
+    pub const PRIDE_ARCHIVE: Self = Self::new("PRIDE Archive");
+    pub const PDB: Self = Self::new("PDB");
     pub const ALPHAGENOME: Self = Self::new("AlphaGenome");
     pub const CANCER_HOTSPOTS: Self = Self::new("Cancer Hotspots");
     pub const CBIOPORTAL: Self = Self::new("cBioPortal");
@@ -86,6 +90,10 @@ impl SourceProvider {
     pub const WIKIPATHWAYS: Self = Self::new("WikiPathways");
     pub const UNKNOWN: Self = Self::new("BioMCP source");
     pub const ALL: &'static [Self] = &[
+        Self::ALPHAFOLD_DB,
+        Self::PANGLAODB,
+        Self::PRIDE_ARCHIVE,
+        Self::PDB,
         Self::ALPHAGENOME,
         Self::CANCER_HOTSPOTS,
         Self::CBIOPORTAL,
@@ -166,6 +174,10 @@ impl SourceProvider {
     }
     fn from_legacy(name: &str) -> Option<Self> {
         Some(match name {
+            "alphafold-db" | "AlphaFold DB" => Self::ALPHAFOLD_DB,
+            "panglaodb" | "PanglaoDB" => Self::PANGLAODB,
+            "pride" | "PRIDE Archive" => Self::PRIDE_ARCHIVE,
+            "pdb" | "PDB" => Self::PDB,
             "alphagenome" | "AlphaGenome" => Self::ALPHAGENOME,
             "cancerhotspots.org" | "Cancer Hotspots" => Self::CANCER_HOTSPOTS,
             "cbioportal" | "cBioPortal" => Self::CBIOPORTAL,
@@ -197,7 +209,7 @@ impl SourceProvider {
             "gtex" | "GTEx" => Self::GTEX,
             "gtr" | "NCBI Genetic Testing Registry" => Self::GTR,
             "gwas" | "GWAS Catalog" => Self::GWAS,
-            "hpa" | "HPA" => Self::HPA,
+            "hpa" | "HPA" | "human-protein-atlas" => Self::HPA,
             "hpo" | "HPO" => Self::HPO,
             "interpro" | "InterPro" => Self::INTERPRO,
             "kegg" | "KEGG" => Self::KEGG,

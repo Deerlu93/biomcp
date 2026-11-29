@@ -172,6 +172,9 @@ fn pathway_lookup_error(st_id: &str, err: BioMcpError) -> BioMcpError {
         other => other,
     };
     let trimmed = st_id.trim();
+    if trimmed.starts_with("R-") {
+        return err;
+    }
     let redirect = if crate::entities::protein::is_uniprot_accession(trimmed) {
         Some(format!(
             "`{trimmed}` looks like a UniProt accession — did you mean `biomcp get protein {trimmed}`?"
